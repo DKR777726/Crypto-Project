@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cipher Storm - Full Gooey Matrix</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsencrypt/3.3.2/jsencrypt.min.js"></script>
+
+    <link rel="stylesheet" href="style/styles.css">
+</head>
+<body>
+
+    <svg width="0" height="0" style="position: absolute;">
+        <filter id="goo" x="-50%" y="-50%" width="200%" height="200%">
+            <feComponentTransfer><feFuncA type="discrete" tableValues="0 1"></feFuncA></feComponentTransfer>
+            <feGaussianBlur stdDeviation="5"></feGaussianBlur>
+            <feComponentTransfer><feFuncA type="table" tableValues="-5 11"></feFuncA></feComponentTransfer>
+        </filter>
+    </svg>
+
+    <div class="clouds-container">
+        <div class="cloud-layer clouds-1"></div><div class="cloud-layer clouds-2"></div><div class="cloud-layer clouds-3"></div>
+    </div>
+    <div class="rain" id="rain-container">
+        <div class="wind-zone zone-left"></div><div class="wind-zone zone-center-l"></div>
+        <div class="wind-zone zone-center-r"></div><div class="wind-zone zone-right"></div>
+    </div>
+
+    <div class="cyber-timer" id="cyberTimer">System Breach in: 20s</div>
+
+    <div class="cinematic-welcome" id="cinematicWelcome">
+        <div class="cinematic-text" id="cinematicText"></div>
+    </div>
+
+    <div class="name-overlay" id="namePromptOverlay">
+        <div class="textbox">
+            <div class="textbox-box">
+                <div class="textbox-face textbox-side"></div>
+                <div class="textbox-face textbox-bottom"></div>
+                <div class="textbox-face textbox-top"></div>
+                <div class="textbox-field">
+                    <div class="textbox-label">Identify Yourself</div>
+                    <input type="text" id="userNameInput" placeholder="Type your name..." class="textbox-text" autocomplete="off">
+                </div>
+                <div class="textbox-action" id="submitNameBtn">
+                    <div class="textbox-face textbox-side"></div>
+                    <div class="textbox-face textbox-top"></div>
+                    <div class="textbox-face textbox-bottom"></div>
+                    <svg viewBox="0 0 24 24"><path d="M4,11V13H16L10.5,18.5L11.92,19.92L19.84,12L11.92,4.08L10.5,5.5L16,11H4Z"></path></svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="intro-wrapper" id="introWrapper">
+        <div class="intro-desc">
+            <h1>CryptoForge</h1>
+            <span><h4>A versatile cybersecurity Swiss Army knife built<br>
+                 for seamless data manipulation and digital forensics. It offers a secure,<br>
+                  offline-capable environment for Symmetric (AES/DES) and Asymmetric (RSA) <br>
+                  encryption, multiple data encoding formats, and robust hash generation including<br>
+                   File Checksum verification. Designed with a sleek, interactive cyber-themed UI to <br>
+                   streamline daily SOC operations and security analysis.</h4></span>
+        </div>
+        
+        <button id="gooeyBtn" class="btn-gooey main-btn">START THE TOOL</button>
+
+        <div class="cards-container">
+            <div class="stacked-card" style="--cards:5" onclick="openModal('Symmetric Encryption', 'AES (Advanced Encryption Standard) is a symmetric block cipher used to protect classified information. It requires the SAME secret key to both encrypt and decrypt the data. Use this for large texts or files.')">
+                <div class="stacked-child"><h3>Symmetric Encryption</h3><p>Click to learn</p></div>
+                <div class="stacked-child"></div><div class="stacked-child"></div><div class="stacked-child"></div><div class="stacked-child"></div>
+            </div>
+            <div class="stacked-card" style="--cards:3" onclick="openModal('Asymmetric', 'LIKE(RSA) uses a pair of keys: a Public Key to encrypt data, and a Private Key to decrypt it. It is highly secure but computationally heavy, so it is only used for very small amounts of data (like encrypting AES keys).')">
+                <div class="stacked-child"><h3>Asymmetric Encryption</h3><p>Click to learn</p></div>
+                <div class="stacked-child"></div><div class="stacked-child"></div>
+            </div>
+            <div class="stacked-card" style="--cards:4" onclick="openModal('Data Encoding', 'Encoding (like Base64 or Hex) is NOT encryption. It simply transforms data into a readable format for safe transport across networks. Anyone can decode it without a key.')">
+                <div class="stacked-child"><h3>Data Encoding</h3><p>Click to learn</p></div>
+                <div class="stacked-child"></div><div class="stacked-child"></div><div class="stacked-child"></div>
+            </div>
+            <div class="stacked-card" style="--cards:2" onclick="openModal('Hash Functions', 'Hashing (like SHA-256) is a one-way mathematical function. It converts any input into a fixed-size string. It is impossible to reverse, making it perfect for storing passwords securely.')">
+                <div class="stacked-child"><h3>Hash Functions</h3><p>Click to learn</p></div>
+                <div class="stacked-child"></div>
+            </div>
+            <div class="stacked-card" style="--cards:3" onclick="openModal('File Checksum & Integrity', 'Generates a unique cryptographic fingerprint for files. In Digital Forensics and Malware Analysis, verifying a checksum is how we prove a file hasn\'t been tampered with or backdoored.')">
+                <div class="stacked-child"><h3>File Integrity</h3><p>Click to learn</p></div>
+                <div class="stacked-child"></div><div class="stacked-child"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="cardModal" class="glass-modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">✕</span>
+            <h2 id="modalTitle">Title</h2>
+            <p id="modalBody">Explanation text goes here...</p>
+        </div>
+    </div>
+
+    <div id="dashboard" class="dashboard-container">
+        
+        <nav style="width: 100%;">
+            <ul class="tabs-nav" id="mainTabs">
+                <li><a data-active="true" href="#sym" onclick="window.switchTabUI(event, 'panel-sym')"><span>Symmetric</span></a></li>
+                <li><a href="#rsa" onclick="window.switchTabUI(event, 'panel-rsa')"><span>Asymmetric</span></a></li>
+                <li><a href="#enc" onclick="window.switchTabUI(event, 'panel-enc')"><span>Encoding</span></a></li>
+                <li><a href="#hash" onclick="window.switchTabUI(event, 'panel-hash')"><span>Hashing</span></a></li>
+            </ul>
+        </nav>
+
+        <div class="info-box">
+            <div class="close-btn" id="closeBtn">✕</div>
+            
+            <div class="panel-header">
+                <h2>CryptoForge</h2>
+            </div>
+
+            <div id="panel-sym" class="crypto-panel active">
+                <div class="glass-card">
+                    <div class="card-title">① Algorithm & Secret Key</div>
+                    <div class="flex-row">
+                        <div class="input-group">
+                            <label for="sym-algo">Algorithm</label>
+                            <select id="sym-algo" onchange="onAlgoChange()">
+                                <option value="AES">AES — 256-bit </option>
+                                <option value="DES">DES — 56-bit</option>
+                                <option value="3DES">3DES — 168-bit</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="sym-key">Secret Key</label>
+                            <div style="display:flex;gap:10px; align-items:center;">
+                                <input type="text" id="sym-key" placeholder="Type a passphrase..." style="flex:1;">
+                                <button class="btn-gooey inner-btn" onclick="genSymKey()">⟳ Gen</button>
+                            </div>
+                            <p class="hint" id="key-hint">AES accepts any passphrase — padded/truncated to 32 bytes (256-bit) internally.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card">
+                    <div class="card-title">② Plaintext — message to encrypt</div>
+                    <div class="input-group" style="margin-bottom:0;">
+                        <textarea id="sym-plain" rows="3" placeholder="Type the message you want to encrypt here..."></textarea>
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn-gooey inner-btn" onclick="symEncrypt()"> Encrypt</button>
+                        <button class="btn-gooey inner-btn" onclick="clearField('sym-plain')">Clear</button>
+                    </div>
+                </div>
+                <div class="glass-card" style="margin-bottom:0;">
+                    <div class="card-title">③ Ciphertext / Output</div>
+                    <div class="input-group" style="margin-bottom:0;">
+                        <textarea id="sym-cipher" rows="3" placeholder="Encrypted text appears here..."></textarea>
+                    </div>
+                    <div class="btn-row" style="margin-bottom: 15px;">
+                        <button class="btn-gooey inner-btn" onclick="symDecrypt()"> Decrypt</button>
+                        <button class="btn-gooey inner-btn" onclick="copyBox('sym-cipher')"> Copy</button>
+                        <button class="btn-gooey inner-btn" onclick="clearField('sym-cipher')">Clear</button>
+                    </div>
+                    <div class="card-title">④ Decryption Result</div>
+                    <div class="btn-row" style="margin-bottom: 5px;"><button class="btn-gooey inner-btn" style="--size: 0.2em;" onclick="copyBox('sym-result')">⎘ Copy</button></div>
+                    <div id="sym-result" class="output-box placeholder">// decrypted text appears here</div>
+                </div>
+            </div>
+
+            <div id="panel-rsa" class="crypto-panel">
+                <div class="glass-card">
+                    <div class="card-title">① Generate RSA Key Pair</div>
+                    <div class="flex-row" style="align-items: flex-end;">
+                        <div class="input-group" style="margin-bottom:0;">
+                            <label for="rsa-size">Key Size</label>
+                            <select id="rsa-size">
+                                <option value="1024">1024-bit</option>
+                                <option value="2048" selected>2048-bit</option>
+                                <option value="4096">4096-bit</option>
+                            </select>
+                        </div>
+                        <button id="rsa-gen-btn" class="btn-gooey inner-btn" onclick="generateRSA()" style="height: 43px;">⟳ Generate Pair</button>
+                        <span id="rsa-spinner" style="display:none;color:#00e5ff;font-size:12px;margin-left:10px;">⟳ Generating...</span>
+                    </div>
+                    <div class="flex-row" style="margin-top: 15px;">
+                        <div class="input-group" style="margin-bottom:0;"><label for="rsa-pub">Public Key (PEM)</label><textarea id="rsa-pub" rows="4"></textarea></div>
+                        <div class="input-group" style="margin-bottom:0;"><label for="rsa-priv">Private Key (PEM)</label><textarea id="rsa-priv" rows="4"></textarea></div>
+                    </div>
+                </div>
+                <div class="glass-card" style="margin-bottom:0;">
+                    <div class="card-title">② Operation & Result</div>
+                    <div class="input-group" style="margin-bottom:0;"><textarea id="rsa-input" rows="3" placeholder="To Encrypt: type text. To Decrypt: paste Base64..."></textarea></div>
+                    <div class="btn-row" style="margin-bottom: 15px;">
+                        <button class="btn-gooey inner-btn" onclick="rsaEncrypt()"> Encrypt (Pub)</button>
+                        <button class="btn-gooey inner-btn" onclick="rsaDecrypt()"> Decrypt (Priv)</button>
+                        <button class="btn-gooey inner-btn" onclick="clearField('rsa-input')">Clear</button>
+                    </div>
+                    <div class="card-title">Result</div>
+                    <div class="btn-row" style="margin-bottom: 5px;"><button class="btn-gooey inner-btn" style="--size: 0.2em;" onclick="copyBox('rsa-result')"> Copy</button></div>
+                    <div id="rsa-result" class="output-box placeholder">// result appears here</div>
+                </div>
+            </div>
+
+            <div id="panel-enc" class="crypto-panel">
+                <div class="glass-card">
+                    <div class="card-title">① Select Encoding Method</div>
+                    <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap:wrap;">
+                        <button id="enc-btn-base64" class="btn-gooey inner-btn enc-method-btn selected" onclick="selectEncMethod('base64')">Base64</button>
+                        <button id="enc-btn-hex" class="btn-gooey inner-btn enc-method-btn" onclick="selectEncMethod('hex')">Hex</button>
+                        <button id="enc-btn-url" class="btn-gooey inner-btn enc-method-btn" onclick="selectEncMethod('url')">URL Encode</button>
+                        <button id="enc-btn-baconian" class="btn-gooey inner-btn enc-method-btn" onclick="selectEncMethod('baconian')">Baconian</button>
+                        <button id="enc-btn-rot47" class="btn-gooey inner-btn enc-method-btn" onclick="selectEncMethod('rot47')">ROT-47</button>
+                    </div>
+                    <div class="hint" id="enc-method-info" style="margin-bottom: 15px;"><b>Base64</b>: Encodes binary/text as ASCII using a 64-symbol alphabet.</div>
+                    
+                    <div class="card-title">② Input</div>
+                    <div class="input-group" style="margin-bottom:0;"><textarea id="enc-input" rows="3" placeholder="Enter text or string..."></textarea></div>
+                    <div class="btn-row" style="margin-bottom: 15px;">
+                        <button class="btn-gooey inner-btn" onclick="encEncode()">→ Encode</button>
+                        <button class="btn-gooey inner-btn" onclick="encDecode()">← Decode</button>
+                        <button class="btn-gooey inner-btn" onclick="clearField('enc-input')">Clear</button>
+                    </div>
+                    <div class="card-title">③ Output</div>
+                    <div class="btn-row" style="margin-bottom: 5px;"><button class="btn-gooey inner-btn" style="--size: 0.2em;" onclick="copyOutputBox('enc-output')">⎘ Copy</button></div>
+                    <div id="enc-output" class="output-box placeholder">// result appears here</div>
+                </div>
+            </div>
+
+            <div id="panel-hash" class="crypto-panel">
+                <div class="glass-card">
+                    <div class="card-title">① Input Text</div>
+                    <div class="input-group" style="margin-bottom:0;"><textarea id="hash-input" rows="2" placeholder="Enter string to hash..."></textarea></div>
+                    <div class="btn-row" style="margin-bottom: 15px;">
+                        <button class="btn-gooey inner-btn" onclick="hashAll()"> Hash All</button>
+                        <button class="btn-gooey inner-btn" onclick="clearField('hash-input')">Clear</button>
+                    </div>
+                    
+                    <div class="card-title">② Hash Results</div>
+                    <div class="hash-grid">
+                        <div class="hash-item">
+                            <div class="hash-algo">SHA-256</div>
+                            <div id="hash-sha256" class="hash-val placeholder">// waiting...</div>
+                            <div class="verify-row">
+                                <input type="text" id="verify-sha256" placeholder="Verify hash...">
+                                <button class="btn-gooey inner-btn" style="--size:0.2em;" onclick="verifyHash('sha256')">Verify</button>
+                            </div>
+                            <div id="badge-sha256"></div>
+                        </div>
+                        <div class="hash-item">
+                            <div class="hash-algo">SHA-512</div>
+                            <div id="hash-sha512" class="hash-val placeholder">// waiting...</div>
+                            <div class="verify-row">
+                                <input type="text" id="verify-sha512" placeholder="Verify hash...">
+                                <button class="btn-gooey inner-btn" style="--size:0.2em;" onclick="verifyHash('sha512')">Verify</button>
+                            </div>
+                            <div id="badge-sha512"></div>
+                        </div>
+                        <div class="hash-item">
+                            <div class="hash-algo">SHA-1</div>
+                            <div id="hash-sha1" class="hash-val placeholder">// waiting...</div>
+                            <div class="verify-row">
+                                <input type="text" id="verify-sha1" placeholder="Verify hash...">
+                                <button class="btn-gooey inner-btn" style="--size:0.2em;" onclick="verifyHash('sha1')">Verify</button>
+                            </div>
+                            <div id="badge-sha1"></div>
+                        </div>
+                        <div class="hash-item">
+                            <div class="hash-algo">MD5</div>
+                            <div id="hash-md5" class="hash-val placeholder">// waiting...</div>
+                            <div class="verify-row">
+                                <input type="text" id="verify-md5" placeholder="Verify hash...">
+                                <button class="btn-gooey inner-btn" style="--size:0.2em;" onclick="verifyHash('md5')">Verify</button>
+                            </div>
+                            <div id="badge-md5"></div>
+                        </div>
+                        <div class="hash-item">
+                            <div class="hash-algo">CRC32</div>
+                            <div id="hash-crc32" class="hash-val placeholder">// waiting...</div>
+                            <div class="verify-row">
+                                <input type="text" id="verify-crc32" placeholder="Verify hash...">
+                                <button class="btn-gooey inner-btn" style="--size:0.2em;" onclick="verifyHash('crc32')">Verify</button>
+                            </div>
+                            <div id="badge-crc32"></div>
+                        </div>
+                        <div class="hash-item">
+                            <div class="hash-algo">Salted Hash (SHA-256)</div>
+                            <div class="verify-row" style="margin-top:0; margin-bottom:10px;">
+                                <input type="text" id="hash-salt-input" placeholder="Salt (random)">
+                                <button class="btn-gooey inner-btn" style="--size:0.2em;" onclick="computeSalted()">Compute</button>
+                            </div>
+                            <div id="hash-salted" class="hash-val placeholder">// click Compute</div>
+                            <div id="hash-salted-salt" style="font-size:11px;color:#a8c7fa;margin-top:5px;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card" style="margin-bottom:0;">
+                    <div class="card-title">③ File Integrity & Checksum</div>
+                    
+                    <div class="input-group" style="margin-bottom: 15px;">
+                        <label style="margin-bottom: 8px; display: block;">Upload File (Image, PDF, Exe, etc.):</label>
+                        <input type="file" id="file-input" onchange="hashFile()" style="color: #a8c7fa; background: rgba(0,0,0,0.2); padding: 5px; border-radius: 4px; width: 100%;">
+                    </div>
+                    
+                    <div class="card-title">File SHA-256 Hash</div>
+                    <div class="btn-row" style="margin-bottom: 5px;">
+                        <button class="btn-gooey inner-btn" style="--size: 0.2em;" onclick="copyOutputBox('file-hash-output')">⎘ Copy</button>
+                    </div>
+                    <div id="file-hash-output" class="output-box placeholder">// Upload a file to see its hash...</div>
+                    
+                    <div class="input-group" style="margin-top: 15px; margin-bottom:0;">
+                        <label style="margin-bottom: 8px; display: block;">Verify against Expected Hash:</label>
+                        <input type="text" id="expected-file-hash" placeholder="Paste the original hash here..." oninput="verifyFileHash()">
+                    </div>
+                    
+                    <div id="file-verify-badge" style="margin-top: 15px; font-size: 14px; text-align: center;"></div>
+                </div>
+
+            </div>
+
+        </div>
+        
+    </div>
+
+    <script src="javascript/symmetric.js"></script>
+    <script src="javascript/asymmetric.js"></script>
+    <script src="javascript/encoding.js"></script>
+    <script src="javascript/hashing.js"></script>
+    <script src="style/styling.js"></script>
+
+
+</body>
+</html>
